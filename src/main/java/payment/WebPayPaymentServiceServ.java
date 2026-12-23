@@ -15,7 +15,10 @@ import java.time.Instant;
 public class WebPayPaymentServiceServ {
 
     // Ссылка на платежный шлюз (Обязательно с закрывающим слэшем)
-    private static final String WEBPAY_POST_URL = "https://securesandbox.webpay.by/";
+    //private static final String WEBPAY_POST_URL = "https://securesandbox.webpay.by/"; //тест
+//    private static final String WEBPAY_POST_URL = "https://billing.webpay.by";
+
+    private static final String WEBPAY_POST_URL = "https://payment.webpay.by";
     // Тестовый секретный ключ
     private static final String SECRET_KEY = "mzIOhdhgjd652467hgfswjhGHDF";
 
@@ -23,9 +26,11 @@ public static String processPayment(String currency, Item[] items, float total, 
     String orderNum = "";
         try {
             // 1. ПАРАМЕТРЫ ПЛАТЕЖА (Используем только целые числа для 100% прохождения теста)
-            String storeId = "433329306";
+            //String storeId = "433329306"; // тест
+            String storeId = "648175131"; // рабочий
             orderNum = "ORDER-" + Instant.now().getEpochSecond(); // Уникальный ID заказа
-            int testMode = 1;
+            //int testMode = 1; //тест
+            int testMode = 0;
 
             String totalAmount = Float.toString(total);
             String seed = String.valueOf(Instant.now().getEpochSecond());
