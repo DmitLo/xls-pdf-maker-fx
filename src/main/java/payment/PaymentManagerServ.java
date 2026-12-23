@@ -20,7 +20,8 @@ import static guard.GuiCheck.getAndCreateSaveDirectory;
 public class PaymentManagerServ {
 
 //    private final String serverUrl = "https://your-node-server.com"; // Ваш Express сервер
-private final String serverUrl = "http://127.0.0.1:3000"; // Ваш Express сервер
+//private final String serverUrl = "http://127.0.0.1:3000"; // Ваш Express сервер
+    private final String serverUrl = "http://test.retech.by";; // Ваш Express сервер
     private ScheduledExecutorService scheduler;
 
     // Вызывать этот метод сразу после того, как вы открыли браузер пользователю для оплаты

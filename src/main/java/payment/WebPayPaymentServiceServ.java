@@ -53,8 +53,9 @@ public static String processPayment(String currency, Item[] items, float total, 
             html.append("<input type='hidden' name='wsb_currency_id' value='").append(currency).append("'>");
             html.append("<input type='hidden' name='wsb_seed' value='").append(seed).append("'>");
 
-            html.append("<input type='hidden' name='wsb_return_url' value='http://localhost:3000/payment/success'>");
+            //html.append("<input type='hidden' name='wsb_return_url' value='http://localhost:3000/payment/success'>");
             //html.append("<input type='hidden' name='wsb_return_url' value='http://localhost:8000/payment/success'>");
+            html.append("<input type='hidden' name='wsb_return_url' value='http://test.retech.by/payment/success'>");
 
             for (Item elements: items) {
                 html.append("<input type='hidden' name='wsb_invoice_item_name[").append(elements.ordinal).append("]' value='").append(elements.name).append("'>");
@@ -85,7 +86,10 @@ public static String processPayment(String currency, Item[] items, float total, 
     public static void sendHtml(StringBuilder html, String orderNum, String hash) throws JsonProcessingException {
         // URL вашего удаленного сервера Express (замените на свой реальный адрес)
 //        String serverUrl = "https://test.gandal.by";
-        String serverUrl = "http://127.0.0.1:3000";
+        //String serverUrl = "http://127.0.0.1:3000";
+        String serverUrl = "http://test.retech.by";
+
+
         //String secretKey = "my_super_secret_token_123"; // Для защиты от чужих запросов
         String secretKey = SECRET_KEY;
 

@@ -25,8 +25,9 @@ public class PaymentDialogSwingServ extends JDialog {
         // Запуск процесса
         String currency = "BYN";
         Item[] items = {
-                new Item(1,"Товар1", 2, 10f),
-                new Item(2, "Товар2", 1, 0.5f)
+//                new Item(1,"Товар1", 2, 10f),
+//                new Item(2, "Товар2", 1, 0.5f)
+                  new Item(1, "Программа XPMaker", 1, 1f)
         };
 
         float total = 0f;
