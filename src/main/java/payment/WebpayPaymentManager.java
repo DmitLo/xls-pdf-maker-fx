@@ -99,10 +99,8 @@ public class WebpayPaymentManager {
 
     //отмена платежа
     public void cancelCurrentPayment() {
-        if (statusChecker != null) {
-            statusChecker.stopPolling();
-            System.out.println("⚠️ Опрос статуса принудительно остановлен из интерфейса приложения.");
-        }
+        statusChecker.stopPolling();
+        System.out.println("⚠️ Опрос статуса принудительно остановлен из интерфейса приложения.");
     }
 
     //открытие кода html в браузере

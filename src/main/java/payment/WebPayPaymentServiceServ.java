@@ -19,25 +19,27 @@ public class WebPayPaymentServiceServ {
 //    private static final String WEBPAY_POST_URL = "https://billing.webpay.by";
 
     private static final String WEBPAY_POST_URL = "https://payment.webpay.by";
-    // Тестовый секретный ключ
+    // Тестовый секретный ключ для защиты от чужих запросов
     private static final String SECRET_KEY = "mzIOhdhgjd652467hgfswjhGHDF";
 
-public static String processPayment(String currency, Item[] items, float total, String hash) {
+    private static final String STORE_ID = "648175131"; // для теста "433329306"
+    private static final int TEST_MODE = 0; // для теста 1
+    private static final String RETURN_URL = "http://merchant.gandal.by/payment/success"; // для теста на локальной машине "http://localhost:8000/payment/success"
+    // URL вашего удаленного сервера Express (замените на свой реальный адрес)
+    public static final String SERVER_URL = "https://merchant.gandal.by"; // для теста на локальной машине "http://127.0.0.1:3000"
+
+
+    public static String processPayment(String currency, Item[] items, float total, String hash) {
     String orderNum = "";
         try {
-            // 1. ПАРАМЕТРЫ ПЛАТЕЖА (Используем только целые числа для 100% прохождения теста)
-            //String storeId = "433329306"; // тест
-            String storeId = "648175131"; // рабочий
             orderNum = "ORDER-" + Instant.now().getEpochSecond(); // Уникальный ID заказа
-            //int testMode = 1; //тест
-            int testMode = 0;
 
             String totalAmount = Float.toString(total);
             String seed = String.valueOf(Instant.now().getEpochSecond());
 
             // 2. ГЕНЕРИРУЕМ ХЭШ-ПОДПИСЬ
             String signature = WebPaySigner.computeSignature(
-                    seed, storeId, orderNum, testMode, currency, totalAmount, SECRET_KEY
+                    seed, STORE_ID, orderNum, TEST_MODE, currency, totalAmount, SECRET_KEY
             );
 
             System.out.println("signature " + signature);
@@ -52,15 +54,14 @@ public static String processPayment(String currency, Item[] items, float total, 
             html.append("<input type='hidden' name='*scart'>");
             html.append("<input type='hidden' name='wsb_version' value='2'>");
             html.append("<input type='hidden' name='wsb_language_id' value='russian'>");
-            html.append("<input type='hidden' name='wsb_storeid' value='").append(storeId).append("'>");
+            html.append("<input type='hidden' name='wsb_storeid' value='").append(STORE_ID).append("'>");
             html.append("<input type='hidden' name='wsb_order_num' value='").append(orderNum).append("'>");
-            html.append("<input type='hidden' name='wsb_test' value='").append(testMode).append("'>");
+            html.append("<input type='hidden' name='wsb_test' value='").append(TEST_MODE).append("'>");
             html.append("<input type='hidden' name='wsb_currency_id' value='").append(currency).append("'>");
             html.append("<input type='hidden' name='wsb_seed' value='").append(seed).append("'>");
 
-            //html.append("<input type='hidden' name='wsb_return_url' value='http://localhost:3000/payment/success'>");
-            //html.append("<input type='hidden' name='wsb_return_url' value='http://localhost:8000/payment/success'>");
-            html.append("<input type='hidden' name='wsb_return_url' value='http://test.retech.by/payment/success'>");
+            //html.append("<input type='hidden' name='wsb_return_url' value='http://merchant.gandal.by/payment/success'>");
+            html.append("<input type='hidden' name='wsb_return_url' value='").append(RETURN_URL).append("'>");
 
             for (Item elements: items) {
                 html.append("<input type='hidden' name='wsb_invoice_item_name[").append(elements.ordinal).append("]' value='").append(elements.name).append("'>");
@@ -69,9 +70,7 @@ public static String processPayment(String currency, Item[] items, float total, 
             }
 
             html.append("<input type='hidden' name='wsb_total' value='").append(totalAmount).append("'>");
-
             html.append("<input type='hidden' name='wsb_signature' value='").append(signature).append("'>");
-
             html.append("</form></body></html>");
 
             // 4. ПЕРЕНОСИМ НА ДИСК
@@ -89,14 +88,7 @@ public static String processPayment(String currency, Item[] items, float total, 
 
     //передача страницы на внешний сервер
     public static void sendHtml(StringBuilder html, String orderNum, String hash) throws JsonProcessingException {
-        // URL вашего удаленного сервера Express (замените на свой реальный адрес)
-//        String serverUrl = "https://test.gandal.by";
-        //String serverUrl = "http://127.0.0.1:3000";
-        String serverUrl = "http://test.retech.by";
 
-
-        //String secretKey = "my_super_secret_token_123"; // Для защиты от чужих запросов
-        String secretKey = SECRET_KEY;
 
         //Создания объекта для передачи на сервер (html код, номер ордера и хэш машины)
         SendFromAppToServ data = new SendFromAppToServ(html.toString(), orderNum, hash);
@@ -114,9 +106,9 @@ public static String processPayment(String currency, Item[] items, float total, 
             // 2. Формируем POST-запрос с вашим HTML-контентом
             java.net.http.HttpRequest request = java.net.http.HttpRequest.newBuilder()
                     //.uri(java.net.URI.create(serverUrl + "/upload-html"))
-                    .uri(java.net.URI.create(serverUrl + "/process-payment"))
+                    .uri(java.net.URI.create(SERVER_URL + "/process-payment"))
                     .header("Content-Type", "text/html; charset=utf-8")
-                    .header("X-Secret-Key", secretKey)
+                    .header("X-Secret-Key", SECRET_KEY)
 //                    .POST(java.net.http.HttpRequest.BodyPublishers.ofString(html.toString(), java.nio.charset.StandardCharsets.UTF_8))
                     .POST(java.net.http.HttpRequest.BodyPublishers.ofString(jsonString, java.nio.charset.StandardCharsets.UTF_8))
                     .build();
@@ -128,7 +120,7 @@ public static String processPayment(String currency, Item[] items, float total, 
             if (response.statusCode() == 200) {
                 System.out.println("Страница успешно загружена на сервер!");
 
-                String publicUrl = serverUrl + "/view-html";
+                String publicUrl = SERVER_URL + "/view-html";
                 System.out.println("Открываем системный браузер по адресу: " + publicUrl);
 
                 if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
